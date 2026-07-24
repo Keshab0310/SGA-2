@@ -1,0 +1,50 @@
+Question 2: Process Monitoring Using fork()
+Compiling the Program
+
+Command:
+gcc process_monitor.c -o process_monitor
+
+Output:
+(No output was displayed because the program compiled successfully.)
+
+Explanation:
+I compiled the C source code using GCC to create an executable file named process_monitor. Successful compilation without terminal output indicates that there are no syntax or linking errors in the code.
+
+Executing the Program
+
+Command:
+./process_monitor
+
+Output:
+
+Child 17308 running...
+Child 17309 running...
+Child 17310 running...
+Child 17308 finished.
+Child 17309 finished.
+Sending SIGTERM to unresponsive processes.
+Explanation:
+The program successfully created multiple child processes using the fork() system call. It monitored their execution using waitpid() and demonstrated process control by sending a SIGTERM signal via the kill() command to handle unresponsive processes.
+
+Verifying Process Termination
+
+Command:
+ps -ef | grep process_monitor
+
+Output:
+
+mazino    17512     420  0 23:07 pts/0    00:00:00 grep --color=auto process_monitor
+Explanation:
+I used the ps -ef command piped to grep to check the system's active process table. The output only displays the grep search command itself, which proves that all child processes were properly terminated and collected, leaving no zombie or orphan processes behind.
+
+Explanation of Core Concepts
+How Process Creation, Waiting, and Signal Handling Work Together:
+
+Process Creation (fork()): This is the first step where the main program (the parent) uses fork() to create exact copies of itself (the child processes). This allows the system to perform multiple tasks at the exact same time instead of waiting for one to finish before starting the next.
+
+Waiting (waitpid()): Once the child processes are running, the parent process uses waitpid() to monitor them. This is a critical cleanup step. When a child finishes its task, it becomes a "zombie" until the parent acknowledges its completion. By waiting, the parent collects the child's exit status and completely removes it from the system memory, preventing resource leaks.
+
+Signal Handling (kill() and SIGTERM): Sometimes a process might freeze or run too long. Signal handling acts as the safety net. The parent process tracks how long the children have been running, and if one is unresponsive, it uses the kill() command to send a SIGTERM signal. This forcefully shuts down the stuck process to maintain system stability.
+
+Working Together:
+Process creation starts the worker tasks, waiting cleans up the tasks that finish successfully, and signal handling forcefully terminates any tasks that fail or get stuck. Together, they ensure the system remains stable, efficient, and free of zombie processes.
