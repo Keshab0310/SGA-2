@@ -1,0 +1,59 @@
+Question 3: File Processing Using Linux System Calls
+Compiling the Program
+Command:
+gcc employee_records.c -o employee_records
+
+Output:
+(No output was displayed because the program compiled successfully.)
+
+Explanation:
+I compiled the C source code using GCC to create an executable file named employee_records. Successful compilation without terminal output indicates that there are no syntax errors and the necessary system call libraries (<fcntl.h>, <unistd.h>) were correctly linked.
+
+Executing the File Operations
+Command:
+./employee_records
+
+Output:
+File created successfully.
+Employee records written successfully.
+Specific record updated without rewriting entire file.
+
+--- Reading Updated Data ---
+Employee ID: 102
+Name: Prince Basnet
+Department: HR
+Explanation:
+The program executed a sequence of low-level Linux system calls to manipulate binary data. It created the file, stored the initial employee structures, efficiently jumped to the second record's location to overwrite it, and then retrieved that newly updated record to print to the screen.
+
+Verifying File Creation
+Command:
+ls -l employees.dat
+
+Output:
+-rw-r--r-- 1 mazino mazino 208 Jul 24 00:08 employees.dat
+
+Explanation:
+The ls -l command verifies that the employees.dat file was successfully created by the C program. The output displays the file permissions, the owner, and the exact size of the binary file on the disk.
+
+Inspecting Binary Data
+Command:
+hexdump -C employees.dat
+
+Output:
+(The hexadecimal and ASCII dump showing the names "Keshab Kumar Pathak" and "Prince Basnet" structured in memory.)
+
+Explanation:
+The hexdump -C command displays the raw contents of the binary file. Because the program used write() to save C structs directly to disk instead of plain text, checking the hexdump is the most accurate way to verify that the memory was written correctly and the string data is intact.
+
+Explanation of System Calls
+How open(), read(), write(), lseek(), and close() Contribute to the Solution:
+
+open(): This call initializes the file operations. By using O_RDWR | O_CREAT, it either opens the existing employees.dat file or creates it if it is missing, ensuring the program has read and write access to the disk.
+
+write(): This call takes the employee data structures stored in the program's memory and writes them directly into the file in binary format. This is used to populate the initial records and apply updates.
+
+lseek(): This call moves the file pointer to specific byte offsets within the file. It is the core mechanism that allows the program to jump directly to the middle of the file to update or read the second record efficiently, perfectly satisfying the requirement to modify data without rewriting the entire file.
+
+read(): This call retrieves the binary data from a specific location in the file (determined by lseek()) and loads it back into an empty structure in memory so the program can print the updated details to the terminal.
+
+close(): This call safely terminates the connection between the program and the file descriptor. It ensures all pending data is flushed to the disk and prevents memory leaks or corrupted files after the program finishes executing.
