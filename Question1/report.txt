@@ -1,0 +1,63 @@
+Question 1: Duplicate Submission Detection and Backup Script
+Creating the Backup Directory
+Command:
+mkdir -p "$BACKUP"
+
+Output:
+(No output was displayed because the directory was created successfully.)
+
+Explanation:
+I used the mkdir command with the -p option to create the backup directory if it did not already exist. This ensures the script has a valid location to store unique submissions without throwing an error if the folder is already present.
+
+Generating File Hashes and Extracting Data
+Command:
+md5sum "$file" 2>>"$ERRORS" | awk '{print $1}'
+
+Output:
+(No terminal output because the hash is stored in a variable and errors are redirected.)
+
+Explanation:
+I used the md5sum command to generate a unique cryptographic hash for each file, which reliably identifies exact duplicates regardless of file names. The output is piped (|) to the awk command to isolate just the hash string, while the 2>> operator simultaneously appends any access or read errors to a separate log file.
+
+Copying Unique Files
+Command:
+cp "$file" "$BACKUP"/ 2>>"$ERRORS"
+
+Output:
+(No output was displayed because the file was copied successfully.)
+
+Explanation:
+The cp command was used to copy uniquely hashed submissions into the backup directory, preserving exactly one copy of each assignment. Any errors encountered during the copy process (such as permission issues) are appended to the error log using 2>>, keeping the terminal output clean.
+
+Generating the Summary Report
+Command:
+echo "Files Processed: $processed" >> "$REPORT"
+
+Output:
+(No terminal output because the text is redirected into a file.)
+
+Explanation:
+The echo command outputs the final summary statistics for the script, and the >> redirection operator appends this data to the end of report.txt. This provides a persistent text record summarizing how many files were processed, duplicated, and backed up.
+
+Justification of Techniques Used
+Linux Commands
+
+mkdir -p: I used the -p option with mkdir so the script doesn't crash if the backup directory already exists. This ensures the script runs smoothly every time without stopping.
+
+md5sum: I used md5sum to create a unique hash for each file. This is a reliable technique because it looks at the actual file content to find real duplicates, rather than just relying on filenames.
+
+awk '{print $1}': I used awk to grab just the hash value from the md5sum output and ignore the filename. This made it easy to store and compare only the hashes.
+
+Redirection Operators
+
+Append Output (>>): I used the >> operator to add text to the bottom of report.txt. This ensures that previous lines aren't deleted when the script adds new duplicate entries or the final summary.
+
+Error Redirection (2>>): I used 2>> to send any error messages directly to errors.log. This keeps the terminal screen clean for the user while safely storing errors so they can be checked later.
+
+Piping (|): I used the pipe operator to send the output of md5sum directly into awk. This connects the two commands efficiently without needing to create temporary files.
+
+File-Handling and Scripting Techniques
+
+File Type Verification ([[ -f "$file" ]]): I used this condition to make sure the script only processes regular files. This prevents errors that happen if the script accidentally tries to read a folder.
+
+Associative Arrays (declare -A hashes): I used an associative array to store the file hashes. This file-handling technique allows the script to quickly check if a hash has already been seen, making the duplicate detection very fast.
