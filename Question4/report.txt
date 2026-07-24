@@ -1,0 +1,56 @@
+Question 4: Real-Time Log Monitoring Tool
+Monitoring the Log File
+Command:
+tail -f system.log
+
+Output:
+(Output is piped directly into the next command, continuously reading new lines as they are appended to the log.)
+
+Explanation:
+The tail -f command is used to actively monitor the system.log file in real-time. Instead of just reading the end of the file and closing, the -f (follow) flag keeps the stream open, capturing any new events the moment they are written by the server.
+
+Filtering and Appending Errors
+Command:
+tail -f system.log | grep --line-buffered "ERROR" >> error_report.txt 2>/dev/null
+
+Output:
+(No terminal output because all text is redirected to a file and errors are suppressed.)
+
+Explanation:
+I used a pipe (|) to send the continuous output of tail directly into the grep command, which scans for the word "ERROR". The >> redirection operator ensures that only these filtered error messages are appended to error_report.txt without overwriting previous logs. The --line-buffered flag forces grep to write to the file immediately instead of holding data in memory.
+
+Suppressing Unwanted Output
+Command:
+2>/dev/null
+
+Output:
+(Suppresses background system errors from printing to the screen.)
+
+Explanation:
+By appending 2>/dev/null to the end of the pipeline, I instructed Linux to take any standard error messages (file not found, permission denied, etc.) and throw them into the /dev/null black hole. This ensures the administrator's terminal screen remains clean and focused only on the actual log data.
+
+Verifying the Captured Errors
+Command:
+cat error_report.txt
+
+Output:
+[ERROR] Database Connection Failed
+[ERROR] Disk Space Low
+Explanation:
+The cat command outputs the contents of the generated report file. It verifies that the pipeline successfully ignored the [INFO] level log and successfully captured both [ERROR] events in real-time.
+
+Command Pipeline Design and Efficiency Analysis
+Pipeline Design:
+tail -f system.log | grep --line-buffered "ERROR" >> error_report.txt 2>/dev/null
+
+How These Tools Improve System Efficiency:
+
+Pipes (|): Pipes transfer the output of one command directly into the input of another using the system's RAM. This is highly efficient because it eliminates the need to create temporary files on the hard drive, saving disk I/O (input/output) operations and processing time.
+
+grep: By filtering the text stream immediately, grep prevents unnecessary data (like standard [INFO] logs) from moving further down the pipeline. This saves storage space and reduces the cognitive load on administrators who only need to see critical issues.
+
+tail (-f): Instead of forcing the system to repeatedly open and scan the entire log file from the beginning to find new entries, tail -f only watches the very end of the file. This uses almost zero CPU power while maintaining real-time monitoring.
+
+Redirection (>>): Using the append operator ensures the system writes exactly to the end of the report file without having to read the existing contents first. It automates the logging process efficiently and safely.
+
+/dev/null: Sending standard error streams (2>) to /dev/null acts as a high-speed data trash can. It efficiently discards useless system warnings without consuming any disk space to store them or terminal space to display them.
